@@ -20,7 +20,7 @@
         "vardot/entity-definition-update-manager": "^1",
         "vardot/module-installer-factory": "^1",
         "drupal/ds": "^3",
-        "drupal/better_exposed_filters": "^7",
+        "drupal/better_exposed_filters": "^7 || ^8",
         "drupal/views_bulk_operations": "^4",
         "drupal/views_bulk_edit": "^3",
         "drupal/views_infinite_scroll": "^2",
