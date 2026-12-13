@@ -20,7 +20,7 @@
         "vardot/varbase-patches": "~10.1.0",
         "vardot/module-installer-factory": "^1.0",
         "drupal/ds": "^3",
-        "drupal/better_exposed_filters": "^7",
+        "drupal/better_exposed_filters": "^7 || ^8",
         "drupal/views_bulk_operations": "^4",
         "drupal/views_bulk_edit": "^3",
         "drupal/views_infinite_scroll": "^2",
