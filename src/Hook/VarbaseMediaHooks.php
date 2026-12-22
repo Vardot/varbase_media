@@ -432,7 +432,7 @@ class VarbaseMediaHooks {
         }
         if ($this->moduleHandler->moduleExists('blazy')) {
           // Attach the Blazy library.
-          $form['#attached']['library'][] = 'blazy/load';
+          $form['#attached']['library'][] = 'blazy/drupal';
         }
 
         // No revision information or revision log message.
@@ -1044,13 +1044,8 @@ class VarbaseMediaHooks {
     $module_path = $this->moduleHandler->getModule('varbase_media')->getPath();
     $managed_config_path = DRUPAL_ROOT . '/' . $module_path . '/config';
 
-    if (version_compare(\Drupal::VERSION, '8.8.0', 'lt') === TRUE) {
-      $managed_config_path = $managed_config_path . '/managed/lt80800';
-    }
-    else {
-      // Use the latest managed configs from the managed latest directory.
-      $managed_config_path = $managed_config_path . '/managed/latest';
-    }
+    // Use the latest managed configs from the managed latest directory.
+    $managed_config_path = $managed_config_path . '/managed/latest';
 
     // Override the media view.
     $media_config_path = $managed_config_path . '/views.view.media.yml';

@@ -1,5 +1,5 @@
 ################################################################################
-# GitLab CI for the Varbase Media module (10.1.x line - Drupal ~11.4).
+# GitLab CI for the Varbase Media module (10.2.x line, Varbase 10.2.x - Drupal ~12.0).
 #
 # Two halves:
 #   1. The standard Drupal CI validation jobs (composer-lint, cspell, eslint,
@@ -23,10 +23,12 @@ include:
 variables:
   # PHP 8.5 for the drupalci job images (the template default is PHP 8.3).
   _TARGET_PHP: "8.5"
-  # The 10.1.x branch targets Drupal core 11.4 only. Pin the core version and
+  # The 10.2.x branch targets Drupal core 12.0 (varbase-patches 10.2.x-dev). Pin the core version and
   # ignore the project's info.yml core_version_requirement when resolving it.
-  DRUPAL_CORE: "11.4.11"
+  DRUPAL_CORE: "12.0.1"
   IGNORE_PROJECT_DRUPAL_CORE_VERSION: "1"
+  # Contrib with no Drupal 12 release yet (CI only).
+  _LENIENT_ALLOW_LIST: "advanced_text_formatter,ds,entity_clone,focal_point,imageapi_optimize,imageapi_optimize_webp,length_indicator,maxlength,media_bulk_upload,media_entity_instagram,media_entity_twitter,media_library_edit,views_bulk_edit,views_bulk_operations,views_infinite_scroll,webp"
   # Make every drupalci validate job blocking (stylelint et al. default to
   # allow_failure:true). Combined with the per-job allow_failure:false overrides
   # below, the whole pipeline gates strictly.
@@ -46,8 +48,16 @@ composer-lint:
   allow_failure: false
 cspell:
   allow_failure: false
+# Drupal 12 core runs ESLint 10 (flat config); the template job still passes
+# eslintrc-only flags, so lint with the project's eslint.config.mjs.
 eslint:
   allow_failure: false
+  script:
+    - !reference [.get-node-modules]
+    - cd $DRUPAL_PROJECT_FOLDER
+    - touch $CI_PROJECT_DIR/_eslint.patch
+    - $CI_PROJECT_DIR/$_WEB_ROOT/core/node_modules/.bin/eslint --version
+    - $CI_PROJECT_DIR/$_WEB_ROOT/core/node_modules/.bin/eslint --no-error-on-unmatched-pattern $_ESLINT_EXTRA .
 phpcs:
   allow_failure: false
 phpstan:
@@ -115,38 +125,34 @@ varbase-e2e-test:
     - apt-get update -y > /dev/null || true
     - apt-get install -y --no-install-recommends imagemagick > /dev/null || true
     - apt-get install -y --no-install-recommends webp > /dev/null || true
-    # Drupal core 11.4.0 (released 2026-07-01) is not yet installable through the
-    # drupal.org Composer facade used by CI, so the composer job resolves to the
-    # latest available 11.3.x. The static jobs (phpcs, phpstan, composer-lint)
-    # validate the 11.4 target directly; this browser job verifies the module's
-    # runtime behavior on the closest installable core. Relax the checked-out
-    # module info.yml core_version_requirement for the test site only (this does
-    # NOT change the committed ~11.4.0 requirement) so the module can enable.
-    - |
-      for SCAN in "$CI_PROJECT_DIR" "$CI_PROJECT_DIR/$_WEB_ROOT"; do
-        find "$SCAN" -name '*.info.yml' -print0 2>/dev/null \
-          | xargs -0 -r sed -i -E 's/core_version_requirement:[[:space:]]*~11\.4\.0/core_version_requirement: ^11.3 || ^11.4/'
-      done
     - cd $CI_PROJECT_DIR
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT site:install standard
-        --db-url=$SIMPLETEST_DB --account-name=webmaster --account-pass=dD.123123ddd
-        --site-name="Varbase Media Test" -y
+    # CI-only: contrib without a Drupal 12 release comes in through the
+    # lenient plugin; let the test site enable it on Drupal 12.
+    - |
+      find "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib" -name '*.info.yml' | while read -r f; do
+        if grep -q '^core_version_requirement:' "$f"; then
+          sed -i -E "s/^core_version_requirement:.*/core_version_requirement: '>=11'/" "$f"
+        else
+          echo "core_version_requirement: '>=11'" >> "$f"
+        fi
+      done
+    - php $CI_PROJECT_DIR/vendor/bin/dr install standard --password=dD.123123ddd --site-name="Varbase Media Test"
+    - php $CI_PROJECT_DIR/tests/scripts/dr-eval.php '$u = \Drupal\user\Entity\User::load(1); $u->setUsername("webmaster"); $u->save();'
     # Pre-install drimage_improved (a hard Varbase Media dependency) with its own
     # container rebuild BEFORE the recipe runs. Applying the whole media stack in
     # one recipe pass otherwise references the drimage_improved.image_style_repository
     # service via a config event subscriber before the container is rebuilt, which
     # fatals with "non-existent service". Installing it first fully registers the
     # service container.
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT pm:install image drimage_improved -y
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT cache:rebuild
+    - php $CI_PROJECT_DIR/tests/scripts/dr-eval.php '\Drupal::service("module_installer")->install(["image", "drimage_improved"]);'
+    - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
     # Create the Varbase editorial roles (site_admin, content_admin, editor,
     # seo_admin) that Varbase Media's default install recipe grants media
     # permissions to. On a full Varbase site the profile provides them; on the
     # Standard test profile they must exist first, otherwise the default recipe's
     # grantPermissions on those roles fails.
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT recipe
-        $CI_PROJECT_DIR/tests/varbase_media_test_roles -y
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT cache:rebuild
+    - php $CI_PROJECT_DIR/vendor/bin/dr recipe $CI_PROJECT_DIR/tests/varbase_media_test_roles
+    - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
     # Provision Varbase Media by installing the module directly. Its hook_install
     # imports the media types, entity browsers and views in the correct order and
     # then applies the recipes/default recipe. Installing the module directly
@@ -154,8 +160,9 @@ varbase-e2e-test:
     # checkpoint transaction, which fatals while rolling back on the first
     # non-fatal config warning. The Webmaster super-admin reaches every media and
     # admin route, so no extra permission grants are needed for the scenarios.
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT pm:install varbase_media -y
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT cache:rebuild
+    - php $CI_PROJECT_DIR/tests/scripts/dr-eval.php '\Drupal::service("module_installer")->install(["varbase_media"]);'
+    - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
+    - chown -R www-data:www-data $CI_PROJECT_DIR/$_WEB_ROOT/sites
     - !reference [.fragments, node_playwright]
   script:
     # cucumber.js loads only tests/features/drupal/**. Disable varbase-e2e's auto
@@ -179,6 +186,9 @@ varbase-e2e-test:
 # Allow the Varbase stack Composer plugins in the CI build (allow-plugins lives
 # in varbase_project, not modules).
 composer:
+  variables:
+    # The template's composer job sets DRUPAL_CORE to CORE_STABLE; pin Drupal 12 here.
+    DRUPAL_CORE: "12.0.1"
   before_script:
     - composer config --no-plugins allow-plugins.symfony/runtime true || true
     - composer config --no-plugins allow-plugins.composer/installers true || true
@@ -191,4 +201,4 @@ composer:
     - composer config --no-plugins allow-plugins.php-http/discovery true || true
     - composer config --no-plugins allow-plugins.tbachert/spi true || true
     - composer config --no-plugins allow-plugins.vardot/varbase-patches true || true
-    - composer require --no-update vardot/varbase-patches:~10.1.0
+    - composer require --no-update vardot/varbase-patches:10.2.x-dev
