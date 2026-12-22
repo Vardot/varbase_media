@@ -5,6 +5,7 @@
  * Contains install and update for Varbase Media module.
  */
 
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\Core\File\FileSystemInterface;
 use Vardot\Installer\ModuleInstallerFactory;
 use Drupal\Core\File\FileExists;
@@ -71,7 +72,7 @@ function varbase_media_requirements($phase) {
       if (!empty($error)) {
         $description = $error . ' ' . $description;
         $requirements['varbase_media']['description'] = $description;
-        $requirements['varbase_media']['severity'] = REQUIREMENT_ERROR;
+        $requirements['varbase_media']['severity'] = RequirementSeverity::Error;
       }
     }
   }

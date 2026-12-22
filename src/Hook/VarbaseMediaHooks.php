@@ -44,12 +44,6 @@ use Drupal\node\Entity\Node;
 
 /**
  * Object-oriented hook implementations for Varbase Media.
- *
- * Drupal 11 replaces procedural hooks with methods that carry the #[Hook]
- * attribute (https://www.drupal.org/node/3442349). The real logic lives here
- * and uses dependency injection; the procedural functions in
- * varbase_media.module are kept only as #[LegacyHook] shims delegating to this
- * service.
  */
 class VarbaseMediaHooks {
 
@@ -497,7 +491,7 @@ class VarbaseMediaHooks {
 
         if ($this->moduleHandler->moduleExists('blazy')) {
           // Attach the Blazy library.
-          $form['#attached']['library'][] = 'blazy/load';
+          $form['#attached']['library'][] = 'blazy/drupal';
         }
 
         // No revision information or revision log message.
@@ -642,7 +636,7 @@ class VarbaseMediaHooks {
 
       if ($this->moduleHandler->moduleExists('blazy')) {
         // Attach the Blazy load library.
-        $build['#attached']['library'][] = 'blazy/load';
+        $build['#attached']['library'][] = 'blazy/drupal';
 
         // Add the Varbase Media Blazy Blurry behaviour.
         $use_blazy_blurry = $this->configFactory->get('varbase_media.settings')->get('use_blazy_blurry');
@@ -1148,13 +1142,8 @@ class VarbaseMediaHooks {
     $module_path = $this->moduleHandler->getModule('varbase_media')->getPath();
     $managed_config_path = DRUPAL_ROOT . '/' . $module_path . '/config';
 
-    if (version_compare(\Drupal::VERSION, '8.8.0', 'lt') === TRUE) {
-      $managed_config_path = $managed_config_path . '/managed/lt80800';
-    }
-    else {
-      // Use the latest managed configs from the managed latest directory.
-      $managed_config_path = $managed_config_path . '/managed/latest';
-    }
+    // Use the latest managed configs from the managed latest directory.
+    $managed_config_path = $managed_config_path . '/managed/latest';
 
     // Override the media view.
     $media_config_path = $managed_config_path . '/views.view.media.yml';

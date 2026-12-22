@@ -13,4 +13,4 @@
  * @ingroup themeable
  */
 #}
-{%if url %}<a href='{{ url }}'>{{ children }}</a>{% else %}{{ children }}{% endif %}
+{% if url %}<a href='{{ url }}'>{{ children }}</a>{% else %}{{ children }}{% endif %}

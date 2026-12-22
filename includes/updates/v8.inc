@@ -50,16 +50,11 @@ function varbase_media_update_8702() {
     $embed_button_list = \Drupal::configFactory()->listAll('embed.button.' . $embed_button_id);
     if (count($embed_button_list) > 0) {
       $target_destination = NULL;
-      if (version_compare(Drupal::VERSION, '8.7.0', '>=')) {
-        try {
-          $target_destination = Drupal::service('file_system')->copy($embed_button_info['source'], $embed_button_info['destination']);
-        }
-        catch (FileException $e) {
-          $target_destination = FALSE;
-        }
+      try {
+        $target_destination = Drupal::service('file_system')->copy($embed_button_info['source'], $embed_button_info['destination']);
       }
-      else {
-        $target_destination = call_user_func('file_unmanaged_copy', $embed_button_info['source'], $embed_button_info['destination']);
+      catch (FileException $e) {
+        $target_destination = FALSE;
       }
 
       if ($target_destination) {
