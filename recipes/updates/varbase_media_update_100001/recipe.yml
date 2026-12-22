@@ -4,7 +4,7 @@ type: update
 config:
   actions:
     field.field.media.image.field_media_image:
-      ensure_exists:
+      createIfNotExists:
         settings:
           file_directory: '[date:custom:Y]-[date:custom:m]'
           file_extensions: 'png gif jpg jpeg'
@@ -23,7 +23,7 @@ config:
             height: null
           handler: 'default:file'
           handler_settings: {  }
-      simple_config_update:
+      simpleConfigUpdate:
         settings:
           file_directory: '[date:custom:Y]-[date:custom:m]'
           file_extensions: 'png gif jpg jpeg webp'
@@ -43,7 +43,7 @@ config:
           handler: 'default:file'
           handler_settings: {  }
     field.field.media.remote_video.field_media_cover_image:
-      ensure_exists:
+      createIfNotExists:
         settings:
           file_directory: '[date:custom:Y]-[date:custom:m]'
           file_extensions: 'png gif jpg jpeg'
@@ -62,7 +62,7 @@ config:
             height: null
           handler: 'default:file'
           handler_settings: {  }
-      simple_config_update:
+      simpleConfigUpdate:
         settings:
           file_directory: '[date:custom:Y]-[date:custom:m]'
           file_extensions: 'png gif jpg jpeg webp'
@@ -82,7 +82,7 @@ config:
           handler: 'default:file'
           handler_settings: {  }
     field.field.media.video.field_media_cover_image:
-      ensure_exists:
+      createIfNotExists:
         settings:
           file_directory: '[date:custom:Y]-[date:custom:m]'
           file_extensions: 'png gif jpg jpeg'
@@ -101,7 +101,7 @@ config:
             height: null
           handler: 'default:file'
           handler_settings: {  }
-      simple_config_update:
+      simpleConfigUpdate:
         settings:
           file_directory: '[date:custom:Y]-[date:custom:m]'
           file_extensions: 'png gif jpg jpeg webp'
