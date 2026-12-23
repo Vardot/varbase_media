@@ -60,11 +60,6 @@ class LibraryDependencyHooks {
       case 'ckeditor5_plugin_pack':
         $missing = ['drupal_powered_by' => ['core/ckeditor5']];
         break;
-
-      // @todo Remove after https://git.drupalcode.org/project/gin/-/work_items/3598645
-      case 'gin':
-        $missing = ['gin_description_toggle' => ['core/drupal']];
-        break;
     }
 
     foreach ($missing as $name => $dependencies) {
