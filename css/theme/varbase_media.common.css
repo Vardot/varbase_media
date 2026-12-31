@@ -182,6 +182,27 @@ figure.figure-resized.align-center {
   width: 25%;
 }
 
+/* A picture with a caption: the figure gets the width, and the picture fills it. */
+figure:has(> .media--type-image.media--view-mode-large) {
+  width: 100%;
+}
+
+figure:has(> .media--type-image.media--view-mode-medium) {
+  width: 50%;
+}
+
+figure:has(> .media--type-image.media--view-mode-small) {
+  width: 25%;
+}
+
+figure > .media.media--type-image[class*="media--view-mode-"] {
+  width: 100%;
+}
+
+figure.align-center:has(> .media--type-image) {
+  display: block;
+}
+
 @media (max-width: 991.98px) {
   .media.media--type-image.media-embed-resized.media--view-mode-large,.media.media--type-image.media-embed-resized.media--view-mode-medium,.media.media--type-image.media-embed-resized.media--view-mode-small {
     width: 100% !important;
