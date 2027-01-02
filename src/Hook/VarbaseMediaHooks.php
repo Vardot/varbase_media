@@ -87,6 +87,11 @@ class VarbaseMediaHooks {
       // The consent question keeps the address in "data-src" until the yes.
       $attributes = &$variables['items'][0]['content']['#attributes'];
       $attributes[isset($attributes['data-src']) ? 'data-src' : 'src'] = $url->toString();
+
+      // The style sheet gives the player the shape of its video.
+      if (!empty($attributes['width']) && !empty($attributes['height'])) {
+        $variables['attributes']['style'][] = '--varbase-media-video-ratio: ' . (int) $attributes['width'] . ' / ' . (int) $attributes['height'];
+      }
     }
   }
 

@@ -170,6 +170,34 @@ figure.figure-resized.align-center {
   }
 }
 
+/* A video keeps its shape and fits into the window. */
+.varbase-video-player iframe,.varbase-video-player video {
+  max-width: 100%;
+  height: auto;
+  max-height: 100vh;
+}
+
+.varbase-video-player iframe,.varbase-video-player [data-type="placeholder"] {
+  aspect-ratio: var(--varbase-media-video-ratio, 16 / 9);
+}
+
+.media--view-mode-medium .varbase-video-player iframe,.media--view-mode-medium .varbase-video-player video {
+  max-height: 24.625rem;
+}
+
+.media--view-mode-small .varbase-video-player iframe,.media--view-mode-small .varbase-video-player video {
+  max-height: 14.0625rem;
+}
+
+/* The question before a video has the same shape, and grows with its text. */
+.varbase-video-player [data-type="placeholder"],.varbase-video-player .cm-as-context-notice {
+  display: grid;
+}
+
+.varbase-video-player [data-type="placeholder"],.varbase-video-player .cm-as-context-notice,.varbase-video-player .context-notice {
+  height: auto !important;
+}
+
 .media.media--type-image.media--view-mode-large {
   width: 100%;
 }
