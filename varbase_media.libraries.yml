@@ -59,3 +59,8 @@ ckeditor_varbase_video_player:
   css:
     theme:
       css/theme/varbase-video-player.ckeditor.admin.css: {}
+  js:
+    js/varbase-media-ckeditor-preview.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

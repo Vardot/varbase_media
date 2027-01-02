@@ -84,7 +84,9 @@ class VarbaseMediaHooks {
         ],
       ]);
 
-      $variables['items'][0]['content']['#attributes']['src'] = $url->toString();
+      // The consent question keeps the address in "data-src" until the yes.
+      $attributes = &$variables['items'][0]['content']['#attributes'];
+      $attributes[isset($attributes['data-src']) ? 'data-src' : 'src'] = $url->toString();
     }
   }
 
